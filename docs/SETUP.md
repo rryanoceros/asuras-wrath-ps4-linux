@@ -1,7 +1,7 @@
 # Setup (what the tester did)
 
 Jailbreaking the PS4 is out of scope. These notes assume a console with GoldHEN loaded and the
-PS4 Linux Loader working. Items marked **TODO(owner)** are details only the original tester can fill in.
+PS4 Linux Loader working. Steps marked *untested* are standard Linux practice that was not verified on this image.
 
 ## 1. Build the game for the PS4 CPU
 
@@ -34,8 +34,27 @@ PS4 Linux Loader working. Items marked **TODO(owner)** are details only the orig
 - Linux lives in a 25 GB ext4 image `/user/home/linux.img` on the PS4's UFS2 partition, which the init mounts
   **read-write**. **Always shut down with `poweroff` and wait about 40 s**; holding the power button risks
   corrupting the PS4's own partition (assumed from how it is mounted; not tested).
-- **TODO(owner)**: how SSH was enabled and reached (the initramfs contains dropbear; its `init` has the `sshd`
-  hook commented out) and the firewall change that made port 22 reachable.
+
+### Getting SSH access
+
+The tester had no working keyboard at the Linux console, got SSH running by an unusual route (changing
+the boot initramfs) and did not write the steps down, so that route is not reproduced here. Two
+things they did report: a firewall was blocking port 22 at one point, and disabling the firewall
+services made SSH reachable (the exact units were not verified). One wireless USB-dongle keyboard did
+not type at the Linux console, while a borrowed wired keyboard worked in the rescue shell.
+
+**With a wired USB keyboard it is much simpler** (standard Arch steps, *untested* on this image):
+
+1. After the install, log in at the console with the distro's default account (see the distro's page).
+2. Check the network: `ip -br a` (the Ethernet interface should have an address).
+3. `systemctl enable --now sshd`
+4. If you can't reach port 22 from another machine, look for a firewall:
+   `systemctl status ufw firewalld nftables iptables` and disable whichever is active.
+5. From your phone or PC: `ssh-copy-id USER@PS4_IP`, then use key login.
+
+A possible keyboard-less lead (*untested*): the Belize internal-HDD initramfs contains `dropbear`, and its
+`init` has the hook `#use sshd && setup_sshd` commented out; the in-initramfs SSH server only accepts key
+authentication from an `/authorized_keys` file and needs a static address set with kernel arguments.
 
 ## 3. Run the game
 
